@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>WebPad PRO</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=Source+Code+Pro:wght@400;600&family=Inconsolata:wght@400;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg0:#111113; --bg1:#17171b; --bg2:#1e1e24; --bg3:#262630; --bg4:#303040;
+  --b0:#2a2a38; --b1:#3c3c50; --b2:#525268;
+  --t0:#e8e8f4; --t1:#8888a8; --t2:#484860;
+  --ac:#7c6af7; --ah:rgba(124,106,247,.14); --ab:rgba(124,106,247,.5);
+  --re:#e06c75; --gr:#98c379; --ye:#e5c07b; --cy:#56b6c2; --bl:#61afef; --or:#d19a66; --pu:#c678dd;
+}
+.t-paper {
+  --bg0:#f5f1ea; --bg1:#ece8e0; --bg2:#e4e0d8; --bg3:#d8d4cc; --bg4:#ccc8c0;
+  --b0:#c4c0b8; --b1:#b0aca4; --b2:#9c9890;
+  --t0:#1c1c18; --t1:#605c54; --t2:#9c9890;
+  --ac:#5c6bc0; --ah:rgba(92,107,192,.12); --ab:rgba(92,107,192,.4);
+  --re:#c0392b; --gr:#27ae60; --ye:#c8860a; --cy:#00897b; --bl:#1565c0; --or:#e67e22; --pu:#8e44ad;
+}
+.t-neon {
+  --bg0:#070412; --bg1:#0c0820; --bg2:#110d2c; --bg3:#181238; --bg4:#201844;
+  --b0:#241c50; --b1:#362860; --b2:#4e3880;
+  --t0:#eedcff; --t1:#8858c8; --t2:#3a2458;
+  --ac:#c040ff; --ah:rgba(192,64,255,.18); --ab:rgba(192,64,255,.5);
+  --re:#ff3060; --gr:#30ff80; --ye:#ffe030; --cy:#28d8ff; --bl:#3888ff; --or:#ff8020; --pu:#e040ff;
+}
+.t-solar {
+  --bg0:#001f27; --bg1:#002b36; --bg2:#073642; --bg3:#0d4050; --bg4:#164a5a;
+  --b0:#1a4858; --b1:#285e70; --b2:#3a7088;
+  --t0:#fdf6e3; --t1:#93a1a1; --t2:#586e75;
+  --ac:#268bd2; --ah:rgba(38,139,210,.18); --ab:rgba(38,139,210,.5);
+  --re:#dc322f; --gr:#859900; --ye:#b58900; --cy:#2aa198; --bl:#268bd2; --or:#cb4b16; --pu:#d33682;
+}
+.t-gruvbox {
+  --bg0:#1d2021; --bg1:#282828; --bg2:#32302f; --bg3:#3c3836; --bg4:#504945;
+  --b0:#3c3836; --b1:#504945; --b2:#665c54;
+  --t0:#fbf1c7; --t1:#a89984; --t2:#7c6f64;
+  --ac:#d79921; --ah:rgba(215,153,33,.18); --ab:rgba(215,153,33,.45);
+  --re:#fb4934; --gr:#b8bb26; --ye:#d79921; --cy:#8ec07c; --bl:#83a598; --or:#fe8019; --pu:#d3869b;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--bg0); color: var(--t0); font-family: 'IBM Plex Mono', monospace; font-size: 13px; display: flex; flex-direction: column; }
+button { cursor: pointer; border: none; background: none; color: inherit; font-family: inherit; font-size: inherit; }
+input, select, textarea { font-family: inherit; font-size: inherit; }
+
+/* smooth theme transitions */
+body, #header, #sidebar, #editor-area, #gutter, .tbar, #footer,
+.mnd, .tab, .fi, #ac, #ep, #cc, #ctx { transition: background 0.18s, color 0.18s, border-color 0.18s; }
+
+/* HEADER */
+#header { height: 40px; flex-shrink: 0; background: var(--bg1); border-bottom: 1px solid var(--b0); display: flex; align-items: center; padding: 0 10px; gap: 1px; user-select: none; position: relative; z-index: 50; }
+.logo { font-size: 12px; font-weight: 500; color: var(--ac); letter-spacing: .08em; margin-right: 10px; }
+
+/* MENUS */
+.mnw { position: relative; }
+.mnt { padding: 4px 10px; color: var(--t1); font-size: 12px; border-radius: 4px; transition: background .12s, color .12s; }
+.mnt:hover, .mnt.open { background: var(--bg3); color: var(--t0); }
+.mnd {
+  position: absolute; top: calc(100% + 3px); left: 0;
+  background: var(--bg2); border: 1px solid var(--b1);
+  border-radius: 8px; min-width: 200px; z-index: 9999;
+  box-shadow: 0 8px 32px rgba(0,0,0,.5); overflow: hidden; display: none;
+  opacity: 0; transform: translateY(-6px);
+  animation: none;
+}
+.mnd.open {
+  display: block;
+  animation: menuIn .14s ease forwards;
+}
+@keyframes menuIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.mdi { display: flex; align-items: center; gap: 8px; padding: 7px 14px; font-size: 12px; color: var(--t1); cursor: pointer; white-space: nowrap; transition: background .1s, color .1s; }
+.mdi:hover { background: var(--bg3); color: var(--t0); }
+.mdi .ico { width: 15px; text-align: center; flex-shrink: 0; }
+.mdi .kbd { margin-left: auto; font-size: 10px; color: var(--t2); }
+.msep { height: 1px; background: var(--b0); margin: 3px 0; }
+.mlbl { font-size: 10px; color: var(--t2); padding: 6px 14px 2px; text-transform: uppercase; letter-spacing: .1em; }
+.swatches { display: flex; gap: 6px; padding: 7px 14px 8px; }
+.sw { width: 20px; height: 20px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: transform .15s, border-color .15s; }
+.sw:hover { transform: scale(1.22); }
+.sw.on { border-color: var(--ac); }
+.fnl { padding: 2px 7px 7px; max-height: 170px; overflow-y: auto; }
+.fni { padding: 5px 7px; border-radius: 4px; font-size: 12px; color: var(--t1); cursor: pointer; white-space: nowrap; transition: background .1s, color .1s, padding-left .1s; }
+.fni:hover { background: var(--bg3); color: var(--t0); padding-left: 11px; }
+.fni.on { color: var(--ac); }
+.fsr { display: flex; align-items: center; gap: 6px; padding: 4px 14px 8px; }
+.fsr label { font-size: 11px; color: var(--t2); flex: 1; }
+.fsb { width: 20px; height: 20px; border-radius: 4px; background: var(--bg3); border: 1px solid var(--b1); color: var(--t1); font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; transition: background .1s, transform .1s; }
+.fsb:hover { background: var(--bg4); color: var(--t0); transform: scale(1.1); }
+.hsp { flex: 1; }
+.udot { width: 6px; height: 6px; border-radius: 50%; background: var(--ye); opacity: 0; transition: opacity .2s; margin: 0 4px; flex-shrink: 0; }
+.udot.on { opacity: 1; }
+
+/* BODY */
+#body { flex: 1; display: flex; overflow: hidden; }
+
+/* SIDEBAR */
+#sidebar { width: 224px; flex-shrink: 0; background: var(--bg1); border-right: 1px solid var(--b0); display: flex; flex-direction: column; }
+.sbh { padding: 7px 10px 6px; border-bottom: 1px solid var(--b0); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.sbhl { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--t2); font-weight: 600; }
+.sbha { display: flex; gap: 2px; }
+.ib { width: 22px; height: 22px; color: var(--t2); border-radius: 4px; font-size: 14px; display: flex; align-items: center; justify-content: center; transition: background .12s, color .12s, transform .12s; }
+.ib:hover { background: var(--bg3); color: var(--t0); transform: scale(1.12); }
+.ib:active { transform: scale(.92); }
+.flist { flex: 1; overflow-y: auto; padding: 3px; }
+.flist::-webkit-scrollbar { width: 4px; }
+.flist::-webkit-scrollbar-thumb { background: var(--b0); border-radius: 2px; }
+.fi {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 7px; border-radius: 5px; cursor: pointer;
+  position: relative; border: 1px solid transparent;
+  transition: background .12s, border-color .12s, transform .1s;
+}
+.fi:hover { background: var(--bg3); transform: translateX(2px); }
+.fi:active { transform: translateX(1px) scale(.99); }
+.fi.on { background: var(--ah); border-color: var(--ac); }
+.fi.on .fn { color: var(--ac); }
+.fi.sel { background: var(--ah); border-color: var(--ab); }
+.fi.sel .fn { color: var(--t0); }
+.fi.sel .fic { opacity: .7; }
+.fic { font-size: 13px; width: 15px; text-align: center; flex-shrink: 0; line-height: 1; }
+.fn { flex: 1; font-size: 11.5px; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .12s; }
+.fax { display: none; gap: 1px; }
+.fi:hover .fax { display: flex; }
+.fab { width: 17px; height: 17px; color: var(--t2); border-radius: 3px; font-size: 10px; display: flex; align-items: center; justify-content: center; transition: background .1s, color .1s, transform .1s; }
+.fab:hover { background: var(--bg4); color: var(--re); transform: scale(1.15); }
+.fab.r:hover { color: var(--ac); }
+.rinp { flex: 1; background: var(--bg4); border: 1px solid var(--ab); color: var(--t0); font-size: 11.5px; padding: 1px 5px; border-radius: 3px; outline: none; }
+
+/* multi-select toolbar */
+.ms-bar {
+  display: none; align-items: center; gap: 6px;
+  padding: 5px 10px; background: var(--bg3);
+  border-bottom: 1px solid var(--b1); flex-shrink: 0;
+  font-size: 11px; color: var(--t1);
+}
+.ms-bar.on { display: flex; }
+.ms-count { color: var(--ac); font-weight: 500; flex: 1; }
+.ms-btn {
+  padding: 3px 9px; border-radius: 4px; font-size: 11px;
+  border: 1px solid var(--b1); color: var(--t1); background: transparent;
+  cursor: pointer; transition: background .1s, color .1s;
+}
+.ms-btn:hover { background: var(--bg4); color: var(--t0); }
+.ms-btn.danger:hover { background: rgba(224,108,117,.12); color: var(--re); }
+
+/* CONTEXT MENU */
+#ctx {
+  position: fixed; z-index: 99999;
+  background: var(--bg2); border: 1px solid var(--b1);
+  border-radius: 8px; min-width: 170px;
+  box-shadow: 0 8px 28px rgba(0,0,0,.55);
+  overflow: hidden; display: none;
+  user-select: none;
+}
+#ctx.on { display: block; animation: popIn .13s ease; }
+@keyframes popIn {
+  from { opacity: 0; transform: scale(.94); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.ctx-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 14px; font-size: 12px; color: var(--t1); cursor: pointer;
+  transition: background .1s, color .1s, padding-left .1s;
+}
+.ctx-item:hover { background: var(--bg3); color: var(--t0); padding-left: 18px; }
+.ctx-item.danger:hover { background: rgba(224,108,117,.12); color: var(--re); padding-left: 18px; }
+.ctx-item .ci { width: 14px; text-align: center; flex-shrink: 0; font-size: 12px; }
+.ctx-item .ck { margin-left: auto; font-size: 10px; color: var(--t2); }
+.ctx-sep { height: 1px; background: var(--b0); margin: 3px 0; }
+
+/* VIRTUAL KEYBOARD */
+#vkb-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.55); z-index: 99990;
+  align-items: flex-end; justify-content: center;
+  backdrop-filter: blur(2px);
+}
+#vkb-overlay.on { display: flex; }
+#vkb {
+  background: var(--bg2); border: 1px solid var(--b1);
+  border-radius: 14px 14px 0 0; padding: 14px 12px 20px;
+  width: 100%; max-width: 680px;
+  box-shadow: 0 -8px 40px rgba(0,0,0,.5);
+  user-select: none;
+}
+.vkb-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px; padding: 0 2px;
+}
+.vkb-title { font-size: 11px; color: var(--t2); letter-spacing: .08em; text-transform: uppercase; }
+.vkb-input-wrap {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg3); border: 1px solid var(--b1);
+  border-radius: 8px; padding: 8px 12px; margin-bottom: 10px;
+}
+#vkb-display {
+  flex: 1; font-size: 14px; color: var(--t0); min-height: 20px;
+  word-break: break-all; letter-spacing: .02em;
+}
+.vkb-cursor {
+  display: inline-block; width: 2px; height: 16px;
+  background: var(--ac); border-radius: 1px;
+  animation: blink .9s step-end infinite; vertical-align: middle;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+.vkb-del {
+  padding: 4px 10px; border-radius: 6px; font-size: 13px;
+  border: 1px solid var(--b1); color: var(--t1); background: var(--bg4);
+  cursor: pointer; flex-shrink: 0;
+}
+.vkb-del:hover { color: var(--re); border-color: var(--re); background: rgba(224,108,117,.1); }
+.vkb-rows { display: flex; flex-direction: column; gap: 5px; }
+.vkb-row { display: flex; gap: 4px; justify-content: center; }
+.vk {
+  height: 38px; border-radius: 7px; font-size: 13px;
+  background: var(--bg3); border: 1px solid var(--b0);
+  color: var(--t0); cursor: pointer; display: flex;
+  align-items: center; justify-content: center;
+  transition: background .08s, transform .08s;
+  flex: 1; min-width: 28px; max-width: 52px;
+  position: relative; overflow: hidden;
+}
+.vk:active, .vk.pressed { background: var(--ac); color: #fff; border-color: var(--ac); transform: scale(.93); }
+.vk.wide  { max-width: 80px; flex: 1.8; }
+.vk.xwide { max-width: 200px; flex: 4; }
+.vk.space { max-width: 280px; flex: 6; font-size: 11px; color: var(--t2); }
+.vk.shift-key, .vk.sym-key { font-size: 11px; color: var(--t2); }
+.vk.active-mod { background: var(--ac); color: #fff; border-color: var(--ac); }
+.vkb-actions { display: flex; gap: 8px; margin-top: 10px; }
+.vkb-act-btn {
+  flex: 1; padding: 9px; border-radius: 8px; font-size: 12px;
+  border: 1px solid var(--b1); background: transparent; color: var(--t1);
+  cursor: pointer; transition: background .1s, color .1s;
+}
+.vkb-act-btn:hover { background: var(--bg3); color: var(--t0); }
+.vkb-act-btn.p { background: var(--ah); border-color: var(--ab); color: var(--ac); }
+.vkb-act-btn.p:hover { opacity: .8; }
+.vkb-close { width: 20px; height: 20px; border-radius: 4px; font-size: 12px; color: var(--t2); background: transparent; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.vkb-close:hover { background: var(--bg4); color: var(--re); }
+
+/* EDITOR AREA */
+#editor-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+.tbar { height: 34px; background: var(--bg1); border-bottom: 1px solid var(--b0); display: flex; align-items: flex-end; overflow-x: auto; flex-shrink: 0; }
+.tbar::-webkit-scrollbar { display: none; }
+.tab {
+  height: 30px; padding: 0 12px; display: flex; align-items: center; gap: 5px;
+  font-size: 11.5px; color: var(--t2); cursor: pointer; flex-shrink: 0; white-space: nowrap;
+  border-radius: 5px 5px 0 0; border: 1px solid transparent; border-bottom: none; background: transparent;
+  transition: color .12s, background .12s, border-color .12s;
+}
+.tab:hover { color: var(--t1); background: var(--bg2); }
+.tab.on { color: var(--t0); background: var(--bg0); border-color: var(--b0); border-bottom-color: var(--bg0); }
+.txc {
+  width: 14px; height: 14px; border-radius: 3px; font-size: 10px;
+  display: flex; align-items: center; justify-content: center; opacity: 0;
+  transition: opacity .12s, background .1s, color .1s, transform .1s;
+}
+.tab:hover .txc, .tab.on .txc { opacity: .5; }
+.txc:hover { background: var(--bg4); color: var(--re); opacity: 1 !important; transform: scale(1.15); }
+.ew { flex: 1; display: flex; overflow: hidden; position: relative; }
+.est { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--t2); pointer-events: none; z-index: 1; }
+.esi { font-size: 36px; opacity: .2; }
+.est1 { font-size: 12px; opacity: .35; }
+.est2 { font-size: 10px; opacity: .2; }
+#gutter { width: 50px; flex-shrink: 0; background: var(--bg1); border-right: 1px solid var(--b0); padding: 14px 0; font-size: 12px; line-height: 1.65; color: var(--t2); text-align: right; overflow: hidden; user-select: none; }
+#gutter-inner { padding-right: 10px; white-space: pre; }
+#ed { flex: 1; background: var(--bg0); color: var(--t0); border: none; outline: none; resize: none; font-size: 13.5px; line-height: 1.65; padding: 14px 20px; tab-size: 2; overflow: auto; caret-color: var(--ac); white-space: pre; overflow-wrap: normal; scrollbar-width: thin; scrollbar-color: var(--b1) transparent; }
+#ed::-webkit-scrollbar { width: 7px; height: 7px; }
+#ed::-webkit-scrollbar-thumb { background: var(--b1); border-radius: 4px; }
+#imgv { display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; background: var(--bg0); overflow: auto; }
+#imgv.on { display: flex; }
+#imgv img { max-width: 100%; max-height: calc(100vh - 140px); border-radius: 8px; border: 1px solid var(--b1); }
+.imeta { font-size: 11px; color: var(--t2); }
+
+/* AUTOCOMPLETE */
+#ac { position: fixed; background: var(--bg2); border: 1px solid var(--b1); border-radius: 7px; z-index: 9999; overflow: hidden; min-width: 210px; max-width: 290px; box-shadow: 0 6px 24px rgba(0,0,0,.55); display: none; }
+.aci { display: flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: 12px; color: var(--t1); cursor: pointer; }
+.aci:hover, .aci.sel { background: var(--ah); color: var(--t0); }
+.acb { font-size: 9px; padding: 1px 4px; border-radius: 3px; margin-left: auto; flex-shrink: 0; background: var(--bg4); color: var(--t2); }
+.acb.kw { background: var(--ah); color: var(--ac); }
+.acb.fn { color: var(--cy); background: rgba(86,182,194,.15); }
+.acb.pr { color: var(--gr); background: rgba(152,195,121,.15); }
+
+/* EMOJI PANEL */
+#ep { position: fixed; background: var(--bg2); border: 1px solid var(--b1); border-radius: 10px; z-index: 9999; width: 244px; box-shadow: 0 8px 28px rgba(0,0,0,.55); display: none; }
+#ep.on { display: block; }
+.eph { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px 7px; border-bottom: 1px solid var(--b0); }
+.eph span { font-size: 10px; color: var(--t2); text-transform: uppercase; letter-spacing: .1em; }
+.epc { width: 18px; height: 18px; color: var(--t2); border-radius: 3px; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+.epc:hover { background: var(--bg4); color: var(--re); }
+.epsr { margin: 6px 10px; padding: 5px 9px; background: var(--bg3); border: 1px solid var(--b0); border-radius: 5px; color: var(--t0); font-size: 12px; outline: none; width: calc(100% - 20px); }
+.epsr:focus { border-color: var(--ab); }
+.epcats { display: flex; gap: 2px; padding: 0 8px 6px; flex-wrap: wrap; }
+.epcat { padding: 2px 7px; border-radius: 4px; font-size: 11px; cursor: pointer; color: var(--t2); border: 1px solid transparent; }
+.epcat:hover, .epcat.on { background: var(--bg3); border-color: var(--b0); color: var(--t0); }
+.epg { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; padding: 2px 8px 10px; max-height: 200px; overflow-y: auto; }
+.eme { padding: 6px; border-radius: 5px; text-align: center; font-size: 20px; cursor: pointer; line-height: 1; transition: background .1s, transform .12s; }
+.eme:hover { background: var(--bg3); transform: scale(1.2); }
+.ephi { font-size: 10px; color: var(--t2); text-align: center; padding: 0 8px 8px; opacity: .45; }
+#ep.on { display: block; animation: slideUpPanel .16s ease; }
+@keyframes slideUpPanel { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+
+/* COMMENT CLOUD */
+#cc { position: fixed; z-index: 9999; display: none; }
+#cc.on { display: block; animation: popIn .13s ease; }
+.ccb { background: var(--bg2); border: 1px solid var(--b1); border-radius: 10px; padding: 14px 18px; min-width: 250px; box-shadow: 0 8px 28px rgba(0,0,0,.55); }
+.cch { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; }
+.ccl { font-size: 10px; color: var(--t2); text-transform: uppercase; letter-spacing: .09em; }
+.cct { padding: 2px 7px; border-radius: 4px; font-size: 10px; background: var(--ah); color: var(--ac); border: 1px solid var(--ab); }
+.cci { width: 100%; background: var(--bg3); border: 1px solid var(--b0); color: var(--t0); font-size: 12px; padding: 7px 10px; border-radius: 6px; outline: none; margin-bottom: 8px; transition: border-color .15s; }
+.cci:focus { border-color: var(--ab); }
+.cctags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 9px; }
+.ctag { padding: 2px 8px; border-radius: 4px; font-size: 11px; background: var(--bg3); border: 1px solid var(--b0); color: var(--t1); cursor: pointer; transition: background .1s, border-color .1s, color .1s, transform .1s; }
+.ctag:hover { background: var(--ah); border-color: var(--ab); color: var(--ac); transform: scale(1.04); }
+.cca { display: flex; gap: 6px; }
+.cbtn { flex: 1; padding: 6px; border-radius: 5px; border: 1px solid var(--b0); background: transparent; color: var(--t1); font-size: 11px; transition: background .1s, color .1s, transform .1s; }
+.cbtn:hover { background: var(--bg3); color: var(--t0); }
+.cbtn:active { transform: scale(.96); }
+.cbtn.p { background: var(--ah); border-color: var(--ab); color: var(--ac); }
+.cbtn.p:hover { opacity: .8; }
+
+/* FOOTER */
+#footer { height: 24px; flex-shrink: 0; background: var(--bg1); border-top: 1px solid var(--b0); display: flex; align-items: center; padding: 0 12px; gap: 16px; font-size: 11px; color: var(--t2); user-select: none; }
+.sp { display: flex; align-items: center; gap: 3px; }
+.sv { color: var(--ac); transition: color .15s; }
+.fsp { flex: 1; }
+.fbdg { padding: 0 6px; height: 15px; background: var(--bg3); border-radius: 3px; display: flex; align-items: center; font-size: 10px; letter-spacing: .05em; transition: background .15s, color .15s; }
+.fbdg.ft { background: var(--ah); color: var(--ac); }
+
+/* MODAL */
+.ov { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 9998; align-items: center; justify-content: center; }
+.ov.on { display: flex; animation: fadeIn .16s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.mbox { background: var(--bg2); border: 1px solid var(--b1); border-radius: 10px; padding: 20px 22px; width: 340px; box-shadow: 0 12px 40px rgba(0,0,0,.6); animation: slideUp .18s ease; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+.mttl { font-size: 13px; font-weight: 500; color: var(--t0); margin-bottom: 14px; }
+.minp { width: 100%; background: var(--bg3); border: 1px solid var(--b0); color: var(--t0); font-size: 12px; padding: 8px 10px; border-radius: 6px; outline: none; margin-bottom: 8px; appearance: none; transition: border-color .15s; }
+.minp:focus { border-color: var(--ab); }
+.minp option { background: var(--bg2); }
+.mact { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+.btn { padding: 6px 16px; border-radius: 6px; border: 1px solid var(--b0); background: transparent; color: var(--t1); font-size: 12px; transition: background .12s, color .12s, transform .1s; }
+.btn:hover { background: var(--bg3); color: var(--t0); }
+.btn:active { transform: scale(.95); }
+.btn.p { background: var(--ah); border-color: var(--ab); color: var(--ac); }
+.btn.p:hover { opacity: .8; }
+.igrid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 12px; }
+.ic { background: var(--bg3); border-radius: 6px; padding: 9px 11px; transition: background .15s; }
+.ic:hover { background: var(--bg4); }
+.il { font-size: 10px; color: var(--t2); text-transform: uppercase; letter-spacing: .09em; margin-bottom: 3px; }
+.iv { font-size: 13px; color: var(--ac); }
+
+/* TOAST */
+#toast {
+  position: fixed; bottom: 34px; right: 14px;
+  background: var(--bg3); border: 1px solid var(--b1); color: var(--t0);
+  padding: 6px 14px; border-radius: 7px; font-size: 11px; z-index: 10000;
+  pointer-events: none; opacity: 0; transform: translateY(8px);
+  transition: opacity .2s, transform .2s;
+}
+#toast.on { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <span class="logo">WebPad PRO</span>
+
+  <div class="mnw" id="mnw-file">
+    <button class="mnt" id="btn-file">Файл</button>
+    <div class="mnd" id="dd-file">
+      <div class="mdi" id="mi-new"><span class="ico">+</span>Создать файл<span class="kbd">Ctrl+N</span></div>
+      <div class="mdi" id="mi-folder"><span class="ico">📂</span>Открыть папку</div>
+      <div class="mdi" id="mi-open"><span class="ico">⌨</span>Экранная клавиатура<span class="kbd">Ctrl+O</span></div>
+      <div class="msep"></div>
+      <div class="mdi" id="mi-dl"><span class="ico">↓</span>Скачать<span class="kbd">Ctrl+S</span></div>
+    </div>
+  </div>
+
+  <div class="mnw" id="mnw-edit">
+    <button class="mnt" id="btn-edit">Правка</button>
+    <div class="mnd" id="dd-edit">
+      <div class="mdi" id="mi-emoji"><span class="ico">☺</span>Эмодзи<span class="kbd">Ctrl+.</span></div>
+      <div class="mdi" id="mi-cloud"><span class="ico">💬</span>Комментарий<span class="kbd">Ctrl+/</span></div>
+      <div class="msep"></div>
+      <div class="mdi" id="mi-info"><span class="ico">ℹ</span>Инфо о файле<span class="kbd">Ctrl+I</span></div>
+    </div>
+  </div>
+
+  <div class="mnw" id="mnw-view">
+    <button class="mnt" id="btn-view">Вид</button>
+    <div class="mnd" id="dd-view" style="min-width:230px">
+      <div class="mlbl">Тема</div>
+      <div class="swatches">
+        <div class="sw on"  style="background:#17171b" title="Dark"      id="sw-dark"></div>
+        <div class="sw"     style="background:#ece8e0" title="Paper"     id="sw-paper"></div>
+        <div class="sw"     style="background:#0c0820" title="Neon"      id="sw-neon"></div>
+        <div class="sw"     style="background:#002b36" title="Solarized" id="sw-solar"></div>
+        <div class="sw"     style="background:#282828" title="Gruvbox"   id="sw-gruvbox"></div>
+      </div>
+      <div class="msep"></div>
+      <div class="mlbl">Шрифт</div>
+      <div class="fnl" id="fnl"></div>
+      <div class="msep"></div>
+      <div class="mlbl">Размер</div>
+      <div class="fsr">
+        <label>Размер: <span id="fsv">13.5</span>px</label>
+        <button class="fsb" id="fs-minus">−</button>
+        <button class="fsb" id="fs-plus">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hsp"></div>
+  <div class="udot" id="udot"></div>
+</div>
+
+<div id="body">
+  <div id="sidebar">
+    <div class="sbh">
+      <span class="sbhl">Проводник</span>
+      <div class="sbha">
+        <button class="ib" id="sb-new" title="Создать файл">+</button>
+        <button class="ib" id="sb-folder" title="Открыть папку" style="font-size:12px">📂</button>
+      </div>
+    </div>
+    <div class="ms-bar" id="ms-bar">
+      <span class="ms-count"><span id="ms-cnt">0</span> выбрано</span>
+      <button class="ms-btn" id="ms-open">Открыть</button>
+      <button class="ms-btn danger" id="ms-del">Удалить</button>
+      <button class="ms-btn" id="ms-clear">✕</button>
+    </div>
+    <div class="flist" id="flist"></div>
+  </div>
+
+  <div id="editor-area">
+    <div class="tbar" id="tbar"></div>
+    <div class="ew" id="ew">
+      <div class="est" id="est">
+        <div class="esi">◈</div>
+        <div class="est1">Нет открытых файлов</div>
+        <div class="est2">Ctrl+N — создать · Ctrl+O — открыть · перетащи файл</div>
+      </div>
+      <div id="gutter"><div id="gutter-inner">1</div></div>
+      <textarea id="ed" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+      <div id="imgv"><img id="iimg" src="" alt=""><div class="imeta" id="imeta"></div></div>
+    </div>
+  </div>
+</div>
+
+<div id="footer">
+  <div class="sp">Стр:<span class="sv" id="s-ln">1</span></div>
+  <div class="sp">Кол:<span class="sv" id="s-cl">1</span></div>
+  <div class="sp">Симв:<span class="sv" id="s-ch">0</span></div>
+  <div class="sp">Слов:<span class="sv" id="s-wd">0</span></div>
+  <div class="fsp"></div>
+  <span id="s-fn" style="color:var(--t2);font-size:11px">—</span>
+  <div class="fbdg ft" id="s-ft">TXT</div>
+  <div class="fbdg">UTF-8</div>
+</div>
+
+<!-- AUTOCOMPLETE -->
+<div id="ac"></div>
+
+<!-- EMOJI -->
+<div id="ep">
+  <div class="eph">
+    <span>Эмодзи</span>
+    <button class="epc" id="ep-close">✕</button>
+  </div>
+  <input class="epsr" id="epsr" placeholder="Поиск..." autocomplete="off">
+  <div class="epcats" id="epcats"></div>
+  <div class="epg" id="epg"></div>
+  <div class="ephi">Ctrl+. открыть · Esc закрыть</div>
+</div>
+
+<!-- COMMENT CLOUD -->
+<div id="cc">
+  <div class="ccb">
+    <div class="cch"><span class="ccl">Комментарий</span><span class="cct" id="cct">JS</span></div>
+    <input class="cci" id="cci" placeholder="Текст комментария...">
+    <div class="cctags" id="cctags"></div>
+    <div class="cca">
+      <button class="cbtn" id="cc-cancel">Отмена</button>
+      <button class="cbtn p" id="cc-insert">Вставить ↵</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: NEW FILE -->
+<div class="ov" id="mo-new">
+  <div class="mbox">
+    <div class="mttl">Создать файл</div>
+    <input class="minp" id="nf-name" type="text" placeholder="Имя файла" autocomplete="off">
+    <select class="minp" id="nf-ext">
+      <option value=".txt">Текст (.txt)</option>
+      <option value=".js">JavaScript (.js)</option>
+      <option value=".ts">TypeScript (.ts)</option>
+      <option value=".jsx">React JSX (.jsx)</option>
+      <option value=".tsx">React TSX (.tsx)</option>
+      <option value=".html">HTML (.html)</option>
+      <option value=".css">CSS (.css)</option>
+      <option value=".scss">SCSS (.scss)</option>
+      <option value=".json">JSON (.json)</option>
+      <option value=".md">Markdown (.md)</option>
+      <option value=".py">Python (.py)</option>
+      <option value=".sql">SQL (.sql)</option>
+      <option value=".sh">Shell (.sh)</option>
+      <option value=".yaml">YAML (.yaml)</option>
+      <option value=".xml">XML (.xml)</option>
+      <option value=".csv">CSV (.csv)</option>
+      <option value=".rs">Rust (.rs)</option>
+      <option value=".go">Go (.go)</option>
+      <option value=".cpp">C++ (.cpp)</option>
+      <option value=".c">C (.c)</option>
+      <option value=".rb">Ruby (.rb)</option>
+      <option value=".php">PHP (.php)</option>
+      <option value=".vue">Vue (.vue)</option>
+      <option value=".svelte">Svelte (.svelte)</option>
+    </select>
+    <div class="mact">
+      <button class="btn" id="nf-cancel">Отмена</button>
+      <button class="btn p" id="nf-confirm">Создать</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: INFO -->
+<div class="ov" id="mo-info">
+  <div class="mbox">
+    <div class="mttl">Информация</div>
+    <div class="igrid">
+      <div class="ic"><div class="il">Имя</div><div class="iv" id="i-n">—</div></div>
+      <div class="ic"><div class="il">Тип</div><div class="iv" id="i-t">—</div></div>
+      <div class="ic"><div class="il">Символов</div><div class="iv" id="i-c">0</div></div>
+      <div class="ic"><div class="il">Строк</div><div class="iv" id="i-l">0</div></div>
+      <div class="ic"><div class="il">Слов</div><div class="iv" id="i-w">0</div></div>
+      <div class="ic"><div class="il">Байт</div><div class="iv" id="i-b">0</div></div>
+    </div>
+    <div class="mact"><button class="btn p" id="info-close">Закрыть</button></div>
+  </div>
+</div>
+
+<!-- CONTEXT MENU -->
+<div id="ctx">
+  <div class="ctx-item" id="ctx-open"><span class="ci">↗</span>Открыть</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" id="ctx-pin"><span class="ci" id="ctx-pin-ico">📌</span><span id="ctx-pin-lbl">Закрепить</span></div>
+  <div class="ctx-item" id="ctx-ren"><span class="ci">✎</span>Переименовать<span class="ck">F2</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item danger" id="ctx-del"><span class="ci">✕</span>Удалить</div>
+</div>
+
+<!-- VIRTUAL KEYBOARD -->
+<div id="vkb-overlay">
+  <div id="vkb">
+    <div class="vkb-topbar">
+      <span class="vkb-title">Экранная клавиатура</span>
+      <button class="vkb-close" id="vkb-close-btn">✕</button>
+    </div>
+    <div class="vkb-input-wrap">
+      <div id="vkb-display"></div><span class="vkb-cursor"></span>
+      <button class="vkb-del" id="vkb-del">⌫</button>
+    </div>
+    <div class="vkb-rows" id="vkb-rows"></div>
+    <div class="vkb-actions">
+      <button class="vkb-act-btn" id="vkb-cancel">Отмена</button>
+      <button class="vkb-act-btn p" id="vkb-confirm">Вставить в редактор ↵</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<input type="file" id="hfi" style="display:none" multiple>
+
+<script>
+(function() {
+
+// ── STATE ─────────────────────────────────────────────────
+var LS = 'wpv5', LST = 'wpt', LSF = 'wpf', LSFS = 'wpfs';
+var IEXT = ['png','jpg','jpeg','gif','webp','svg','bmp','ico'];
+var TEXT = ['txt','js','ts','jsx','tsx','html','htm','css','scss','json','md','py','sql','sh','bash','yaml','yml','xml','csv','rs','go','cpp','c','h','rb','php','vue','svelte','toml','ini','env','log','conf','cfg'];
+
+var S = { files: {}, tabs: [], active: null, pinned: [] };
+var ast = null;
+var curFont = 'JetBrains Mono';
+var curFS = 13.5;
+var acItems = [], acIdx = -1, acOn = false;
+var eCat = 'smileys';
+var ctxTarget = null;
+var multiSel = []; // multi-selected file names
+
+// ── DOM ───────────────────────────────────────────────────
+var ed      = document.getElementById('ed');
+var gut     = document.getElementById('gutter');
+var gutI    = document.getElementById('gutter-inner');
+var imgv    = document.getElementById('imgv');
+var iimg    = document.getElementById('iimg');
+var acEl    = document.getElementById('ac');
+var epEl    = document.getElementById('ep');
+var ccEl    = document.getElementById('cc');
+var estEl   = document.getElementById('est');
+var udot    = document.getElementById('udot');
+var toastEl = document.getElementById('toast');
+
+// ── UTILS ─────────────────────────────────────────────────
+function H(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('on');
+  setTimeout(function() { toastEl.classList.remove('on'); }, 2200);
+}
+function gExt(n) { return (n || '').split('.').pop() || ''; }
+function isImg(n) { return IEXT.indexOf(gExt(n).toLowerCase()) !== -1; }
+function gFT(n) { return (gExt(n) || 'txt').toUpperCase(); }
+
+// ── STORAGE ───────────────────────────────────────────────
+function loadState() {
+  try {
+    var r = localStorage.getItem(LS);
+    if (!r) return;
+    var d = JSON.parse(r);
+    S.files = d.files || {};
+    S.tabs = (d.tabs || []).filter(function(n) { return S.files[n] !== undefined; });
+    S.active = (d.active && S.files[d.active] !== undefined) ? d.active : null;
+    S.pinned = (d.pinned || []).filter(function(n) { return S.files[n] !== undefined; });
+  } catch(e) {}
+}
+function saveState() {
+  localStorage.setItem(LS, JSON.stringify(S));
+}
+function schedSave() {
+  udot.classList.add('on');
+  clearTimeout(ast);
+  ast = setTimeout(function() {
+    if (S.active && !isImg(S.active)) S.files[S.active] = ed.value;
+    saveState();
+    udot.classList.remove('on');
+  }, 500);
+}
+
+// ── FILE ICONS ────────────────────────────────────────────
+var IC = {js:'◈',ts:'◈',jsx:'◉',tsx:'◉',html:'◉',htm:'◉',css:'◆',scss:'◆',json:'◫',md:'◇',py:'◎',sql:'▣',sh:'▷',yaml:'◻',yml:'◻',xml:'◉',rs:'◇',go:'◎',cpp:'◈',c:'◈',rb:'◎',php:'◉',vue:'◉',svelte:'◉',png:'▨',jpg:'▨',jpeg:'▨',gif:'▨',webp:'▨',svg:'▨'};
+var ICC = {js:'--ye',ts:'--bl',jsx:'--cy',tsx:'--cy',html:'--or',css:'--ac',scss:'--ac',json:'--ye',md:'--gr',py:'--gr',sql:'--bl',sh:'--gr',rs:'--or',go:'--cy',vue:'--gr',php:'--pu',png:'--pu',jpg:'--pu',jpeg:'--pu',gif:'--pu',webp:'--pu',svg:'--gr'};
+function fileIcon(n) {
+  var e = gExt(n).toLowerCase();
+  var ico = IC[e] || '◻';
+  var col = ICC[e] ? 'color:var(' + ICC[e] + ')' : '';
+  return '<span class="fic" style="' + col + '">' + ico + '</span>';
+}
+
+// ── RENDER ────────────────────────────────────────────────
+function rVis() {
+  estEl.style.display = S.active ? 'none' : 'flex';
+}
+
+function rSB() {
+  // pinned first, then rest sorted
+  var all = Object.keys(S.files);
+  var pinned = S.pinned.filter(function(n) { return S.files[n] !== undefined; });
+  var rest = all.filter(function(n) { return pinned.indexOf(n) === -1; }).sort();
+  var names = pinned.concat(rest);
+  var html = '';
+  for (var i = 0; i < names.length; i++) {
+    var n = names[i];
+    var isPinned = S.pinned.indexOf(n) !== -1;
+    var isActive = n === S.active;
+    var isSel = multiSel.indexOf(n) !== -1;
+    var cls = isActive ? ' on' : (isSel ? ' sel' : '');
+    html += '<div class="fi' + cls + '" data-name="' + H(n) + '">'
+          + (isPinned ? '<span style="font-size:10px;color:var(--ac);margin-right:2px;flex-shrink:0">📌</span>' : '')
+          + fileIcon(n)
+          + '<span class="fn">' + H(n) + '</span>'
+          + '</div>';
+  }
+  document.getElementById('flist').innerHTML = html;
+  // update multi-select bar
+  var bar = document.getElementById('ms-bar');
+  if (multiSel.length > 0) {
+    bar.classList.add('on');
+    document.getElementById('ms-cnt').textContent = multiSel.length;
+  } else {
+    bar.classList.remove('on');
+  }
+}
+
+function rTabs() {
+  var html = '';
+  for (var i = 0; i < S.tabs.length; i++) {
+    var n = S.tabs[i];
+    var cls = n === S.active ? ' on' : '';
+    html += '<div class="tab' + cls + '" data-name="' + H(n) + '">'
+          + fileIcon(n)
+          + '<span>' + H(n) + '</span>'
+          + '<button class="txc" data-action="close" data-name="' + H(n) + '">✕</button>'
+          + '</div>';
+  }
+  document.getElementById('tbar').innerHTML = html;
+}
+
+// ── FILE OPS ──────────────────────────────────────────────
+function flush() {
+  if (S.active && !isImg(S.active)) S.files[S.active] = ed.value;
+}
+
+function openFile(name) {
+  if (S.active === name) return;
+  flush();
+  S.active = name;
+  if (S.tabs.indexOf(name) === -1) S.tabs.push(name);
+  loadActive();
+  rSB(); rTabs(); rVis();
+  saveState();
+}
+
+function loadActive() {
+  var n = S.active;
+  if (!n) return;
+  document.getElementById('s-fn').textContent = n;
+  document.getElementById('s-ft').textContent = gFT(n);
+  if (isImg(n)) {
+    ed.style.display = 'none';
+    gut.style.display = 'none';
+    imgv.classList.add('on');
+    iimg.src = S.files[n] || '';
+    document.getElementById('imeta').textContent = n;
+  } else {
+    ed.style.display = 'block';
+    gut.style.display = 'block';
+    imgv.classList.remove('on');
+    ed.value = S.files[n] || '';
+    updateAll();
+    ed.focus();
+  }
+}
+
+function resetEditor() {
+  ed.value = '';
+  imgv.classList.remove('on');
+  ed.style.display = 'block';
+  gut.style.display = 'block';
+  document.getElementById('s-fn').textContent = '—';
+  document.getElementById('s-ft').textContent = 'TXT';
+  gutI.textContent = '1';
+}
+
+function doNewFile() {
+  closeMenus();
+  document.getElementById('nf-name').value = '';
+  document.getElementById('nf-ext').value = '.txt';
+  document.getElementById('mo-new').classList.add('on');
+  setTimeout(function() { document.getElementById('nf-name').focus(); }, 60);
+}
+
+function confirmNewFile() {
+  var base = document.getElementById('nf-name').value.trim();
+  var ext  = document.getElementById('nf-ext').value;
+  if (!base) { toast('Введите имя файла'); return; }
+  var name = base.indexOf('.') !== -1 ? base : base + ext;
+  if (S.files[name] !== undefined) { toast('Файл уже существует!'); return; }
+  S.files[name] = '';
+  document.getElementById('mo-new').classList.remove('on');
+  openFile(name);
+  rSB();
+  saveState();
+}
+
+function deleteFile(name) {
+  if (!confirm('Удалить "' + name + '"?')) return;
+  delete S.files[name];
+  S.tabs   = S.tabs.filter(function(x) { return x !== name; });
+  S.pinned = S.pinned.filter(function(x) { return x !== name; });
+  multiSel = multiSel.filter(function(x) { return x !== name; });
+  if (S.active === name) {
+    S.active = S.tabs.length ? S.tabs[S.tabs.length - 1] : null;
+    if (S.active) loadActive(); else resetEditor();
+  }
+  rSB(); rTabs(); rVis(); saveState();
+}
+
+function multiDeleteFiles() {
+  if (!multiSel.length) return;
+  if (!confirm('Удалить ' + multiSel.length + ' файл(ов)?')) return;
+  multiSel.forEach(function(name) {
+    delete S.files[name];
+    S.tabs   = S.tabs.filter(function(x) { return x !== name; });
+    S.pinned = S.pinned.filter(function(x) { return x !== name; });
+  });
+  if (S.active && S.files[S.active] === undefined) {
+    S.active = S.tabs.length ? S.tabs[S.tabs.length - 1] : null;
+    if (S.active) loadActive(); else resetEditor();
+  }
+  multiSel = [];
+  rSB(); rTabs(); rVis(); saveState();
+  toast('Удалено файлов: ' + multiSel.length);
+}
+
+function multiOpenFiles() {
+  var toOpen = multiSel.slice();
+  multiSel = [];
+  toOpen.forEach(function(name) { openFile(name); });
+}
+
+function clearMultiSel() {
+  multiSel = [];
+  rSB();
+}
+
+function togglePin(name) {
+  var idx = S.pinned.indexOf(name);
+  if (idx !== -1) {
+    S.pinned.splice(idx, 1);
+    toast('Откреплено: ' + name);
+  } else {
+    S.pinned.push(name);
+    toast('Закреплено: ' + name);
+  }
+  rSB(); saveState();
+}
+
+function startRename(name, itemEl) {
+  var span = itemEl.querySelector('.fn');
+  var inp = document.createElement('input');
+  inp.className = 'rinp';
+  inp.value = name;
+  span.replaceWith(inp);
+  inp.focus(); inp.select();
+  function finish() {
+    var nn = inp.value.trim();
+    if (nn && nn !== name && S.files[nn] === undefined) {
+      S.files[nn] = S.files[name];
+      delete S.files[name];
+      S.tabs = S.tabs.map(function(x) { return x === name ? nn : x; });
+      if (S.active === name) {
+        S.active = nn;
+        document.getElementById('s-fn').textContent = nn;
+        document.getElementById('s-ft').textContent = gFT(nn);
+      }
+      saveState();
+    }
+    rSB(); rTabs();
+  }
+  inp.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') inp.blur();
+    if (e.key === 'Escape') rSB();
+  });
+  inp.addEventListener('blur', finish);
+}
+
+function closeTab(name) {
+  S.tabs = S.tabs.filter(function(x) { return x !== name; });
+  if (S.active === name) {
+    S.active = S.tabs.length ? S.tabs[S.tabs.length - 1] : null;
+    if (S.active) loadActive(); else resetEditor();
+  }
+  rSB(); rTabs(); rVis(); saveState();
+}
+
+function doOpenFolder() {
+  closeMenus();
+  var fi = document.getElementById('hfi');
+  fi.setAttribute('webkitdirectory', '');
+  fi.onchange = function(e) { processFiles(Array.from(e.target.files)); e.target.value = ''; };
+  fi.click();
+}
+
+function doOpenFiles() {
+  closeMenus();
+  var fi = document.getElementById('hfi');
+  fi.removeAttribute('webkitdirectory');
+  fi.onchange = function(e) { processFiles(Array.from(e.target.files)); e.target.value = ''; };
+  fi.click();
+}
+
+function processFiles(files) {
+  if (!files.length) return;
+  var done = 0, total = files.length;
+  files.forEach(function(file) {
+    var name = file.webkitRelativePath || file.name;
+    var ext  = gExt(name).toLowerCase();
+    var rdr  = new FileReader();
+    function cb(content) {
+      S.files[name] = content;
+      done++;
+      if (done === total) {
+        saveState(); rSB(); rTabs();
+        if (!S.active) openFile(name); else rVis();
+        toast('Загружено ' + done + ' файл(ов)');
+      }
+    }
+    if (IEXT.indexOf(ext) !== -1) {
+      rdr.onload = function(e) { cb(e.target.result); };
+      rdr.readAsDataURL(file);
+    } else if (TEXT.indexOf(ext) !== -1 || !ext) {
+      rdr.onload = function(e) { cb(e.target.result); };
+      rdr.readAsText(file, 'utf-8');
+    } else { done++; if (done === total) { saveState(); rSB(); rTabs(); toast('Загружено ' + done + ' файл(ов)'); } }
+  });
+}
+
+function doDownload() {
+  closeMenus();
+  if (!S.active) { toast('Нет активного файла'); return; }
+  if (isImg(S.active)) {
+    var a = document.createElement('a'); a.href = S.files[S.active]; a.download = S.active; a.click();
+  } else {
+    var b = new Blob([ed.value], {type:'text/plain;charset=utf-8'});
+    var a2 = document.createElement('a'); a2.href = URL.createObjectURL(b); a2.download = S.active; a2.click(); URL.revokeObjectURL(a2.href);
+  }
+  toast('Скачано: ' + S.active);
+}
+
+// ── EDITOR ────────────────────────────────────────────────
+function updateAll() { updateStat(); updateGutter(); }
+
+function updateStat() {
+  var v = ed.value, ps = ed.selectionStart;
+  var before = v.substring(0, ps).split('\n');
+  document.getElementById('s-ln').textContent = before.length;
+  document.getElementById('s-cl').textContent = before[before.length - 1].length + 1;
+  document.getElementById('s-ch').textContent = v.length;
+  document.getElementById('s-wd').textContent = v.trim() ? v.trim().split(/\s+/).length : 0;
+}
+
+function updateGutter() {
+  var n = ed.value.split('\n').length;
+  var lines = [];
+  for (var i = 1; i <= n; i++) lines.push(i);
+  gutI.textContent = lines.join('\n');
+}
+
+function syncScroll() { gut.scrollTop = ed.scrollTop; }
+
+function insertAt(txt) {
+  var s = ed.selectionStart, e2 = ed.selectionEnd;
+  ed.value = ed.value.substring(0, s) + txt + ed.value.substring(e2);
+  ed.selectionStart = ed.selectionEnd = s + txt.length;
+  if (S.active) S.files[S.active] = ed.value;
+  updateAll();
+}
+
+// ── AUTOCOMPLETE ──────────────────────────────────────────
+var ACD = {
+  js: {
+    kw: ['function','const','let','var','return','if','else','for','while','do','switch','case','break','continue','class','extends','import','export','default','async','await','try','catch','finally','throw','new','this','typeof','instanceof','void','delete','in','of','true','false','null','undefined'],
+    fn: ['console.log(','console.error(','console.warn(','setTimeout(','setInterval(','Promise.all(','Promise.resolve(','Array.from(','Array.isArray(','Object.keys(','Object.values(','Object.entries(','Object.assign(','JSON.stringify(','JSON.parse(','Math.floor(','Math.ceil(','Math.round(','document.getElementById(','document.querySelector(','document.createElement(','addEventListener(','fetch(','localStorage.getItem(','localStorage.setItem('],
+    pr: ['length','prototype','constructor','toString','valueOf','name','message']
+  },
+  ts: {
+    kw: ['interface','type','enum','namespace','abstract','implements','readonly','public','private','protected','declare','as','is','keyof','typeof','infer','never','unknown','any','string','number','boolean','object','void'],
+    fn: ['Record<','Partial<','Required<','Readonly<','Pick<','Omit<','Exclude<','Extract<','NonNullable<','ReturnType<','Promise<'],
+    pr: []
+  },
+  html: {
+    kw: ['<!DOCTYPE html>','<html lang="">','<head>','<body>','<div class="">','<span>','<p>','<a href="">','<img src="" alt="">','<ul>','<ol>','<li>','<h1>','<h2>','<h3>','<section>','<article>','<nav>','<header>','<footer>','<main>','<form>','<input type="">','<button>','<table>','<script>','<link rel="">','<meta charset="UTF-8">'],
+    fn: [], pr: []
+  },
+  css: {
+    kw: ['display:','position:','margin:','padding:','width:','height:','background:','color:','font-size:','font-family:','font-weight:','border:','border-radius:','flex','grid','flex-direction:','justify-content:','align-items:','gap:','overflow:','z-index:','opacity:','transform:','transition:','box-shadow:','cursor:','text-align:','line-height:'],
+    fn: ['flex','grid','block','inline-flex','none','relative','absolute','fixed','sticky','center','space-between','flex-start','row','column','rgba(','var(--','calc('],
+    pr: []
+  },
+  py: {
+    kw: ['def','class','return','if','elif','else','for','while','break','continue','import','from','as','try','except','finally','raise','with','pass','lambda','yield','and','or','not','in','is','True','False','None','async','await'],
+    fn: ['print(','len(','range(','enumerate(','zip(','map(','filter(','sorted(','list(','dict(','set(','str(','int(','float(','bool(','isinstance(','open('],
+    pr: ['__init__','__str__','__repr__','self','cls']
+  },
+  json: { kw: ['true','false','null'], fn: [], pr: [] }
+};
+var GKW = ['TODO','FIXME','NOTE','HACK','BUG','OPTIMIZE'];
+
+function getDict() {
+  if (!S.active) return null;
+  return ACD[gExt(S.active).toLowerCase()] || ACD.js;
+}
+
+function trigAC() {
+  var d = getDict(); if (!d) return;
+  var before = ed.value.substring(0, ed.selectionStart);
+  var m = before.match(/[\w.<>!-]{2,}$/);
+  if (!m) { hideAC(); return; }
+  var q = m[0].toLowerCase();
+  var res = [];
+  function add(list, kind) {
+    list.forEach(function(t) {
+      if (t.toLowerCase().indexOf(q) === 0 && t !== m[0]) res.push({t:t, k:kind});
+    });
+  }
+  add(d.kw || [], 'kw'); add(d.fn || [], 'fn'); add(d.pr || [], 'pr'); add(GKW, 'kw');
+  if (!res.length) { hideAC(); return; }
+  var lines = before.split('\n');
+  var lh = parseFloat(getComputedStyle(ed).lineHeight) || 22;
+  var cw = curFS * 0.605;
+  var col = lines[lines.length - 1].length;
+  var r = ed.getBoundingClientRect();
+  var x = r.left + parseFloat(getComputedStyle(ed).paddingLeft) + col * cw - ed.scrollLeft;
+  var y = r.top + 14 + lines.length * lh - ed.scrollTop;
+  showAC(res, x, y);
+}
+
+function showAC(items, x, y) {
+  acItems = items; acIdx = -1;
+  var html = '';
+  var max = Math.min(items.length, 12);
+  for (var i = 0; i < max; i++) {
+    html += '<div class="aci" data-i="' + i + '"><span>' + H(items[i].t) + '</span><span class="acb ' + items[i].k + '">' + items[i].k + '</span></div>';
+  }
+  acEl.innerHTML = html;
+  acEl.style.display = 'block';
+  acEl.style.left = Math.min(x, window.innerWidth - 300) + 'px';
+  acEl.style.top = y + 'px';
+  acOn = true;
+}
+
+function hideAC() { acEl.style.display = 'none'; acOn = false; acItems = []; acIdx = -1; }
+
+function moveAC(dir) {
+  var rows = acEl.querySelectorAll('.aci');
+  if (!rows.length) return;
+  if (acIdx >= 0) rows[acIdx].classList.remove('sel');
+  acIdx = (acIdx + dir + rows.length) % rows.length;
+  rows[acIdx].classList.add('sel');
+  rows[acIdx].scrollIntoView({block:'nearest'});
+}
+
+function selectAC(i) {
+  if (!acItems[i]) return;
+  var word = acItems[i].t;
+  var sel = ed.selectionStart, val = ed.value;
+  var before = val.substring(0, sel);
+  var m = before.match(/[\w.<>!-]+$/);
+  var start = m ? sel - m[0].length : sel;
+  ed.value = val.substring(0, start) + word + val.substring(sel);
+  ed.selectionStart = ed.selectionEnd = start + word.length;
+  hideAC(); updateAll(); ed.focus();
+}
+
+// ── EMOJI ─────────────────────────────────────────────────
+var ECATS = {
+  smileys: {l:'😊', e:['😀','😁','😂','🤣','😊','😇','🥰','😍','😎','🤩','😏','😒','😔','😢','😭','😤','😠','🤬','😱','😨','🥶','🤔','🤗','😴','🤧','🤒','😷','🤑','🤡','😈','👻','💀','🔥','💯','✨','💫','🎉','🎊','🏆','🎯']},
+  people:  {l:'👋', e:['👋','🤚','✋','👌','✌️','🤞','👍','👎','✊','👏','🙌','🙏','💪','🦾','🫶','🫂','👀','💅','🚶','🏃','💃','🕺','🧘','👫','👩‍💻','👨‍💻','🧑‍🎨','🧑‍🚀','🦸','🧙','👼','🤴','👸','🧑‍🔬','🧑‍💼','🧑‍🎤','🎭','🧑‍🍳','🧑‍🏫','🧑‍🔧']},
+  nature:  {l:'🌿', e:['🌱','🌿','🍀','🍁','🍂','🍃','🌸','🌺','🌻','🌹','🌷','🌼','💐','🌳','🌲','🌴','🌵','🍄','🌊','🔥','⚡','❄️','🌈','☀️','🌙','⭐','🌟','🌍','🌕','🦋','🐝','🐞','🦊','🐺','🦁','🐯','🐻','🐬','🦅','🐉']},
+  objects: {l:'💡', e:['💡','🔦','🕯','📱','💻','🖥','⌨️','🖱','📷','🎥','📺','🎵','🎶','🎸','🎹','🥁','🔑','🔒','🔓','🔨','🔧','🔩','⚙️','🔬','🔭','📡','📚','📖','🗒','📌','📍','🗂','📥','📤','📧','📝','✂️','🔗','💊','🧲']},
+  symbols: {l:'✨', e:['✨','💥','🌀','💢','💦','💤','⭕','✅','❌','❓','❗','💬','💭','🔴','🟠','🟡','🟢','🔵','🟣','⚫','⚪','🔺','🔻','🔷','🔶','🔹','🔸','♾','🚫','✖️','➕','➖','➗','©️','®️','™️','🔄','♻️','⚠️','🆕']},
+  dev:     {l:'⌨️', e:['💻','🖥','⌨️','🖱','🔧','⚙️','🔩','🗜','🔬','🔭','🤖','👾','🕹','🎮','💾','💿','📀','🖲','🔋','🔌','🚀','🛸','🌐','📡','🔐','🗝','🐛','🔍','📊','📈','📉','🗃','💹','🛡','🏗','📟','💠','🔮','🧩','⚔️']}
+};
+var ALL_E = [];
+Object.keys(ECATS).forEach(function(k) { ECATS[k].e.forEach(function(e) { ALL_E.push(e); }); });
+
+function buildEmojiUI() {
+  var cats = document.getElementById('epcats');
+  var html = '';
+  Object.keys(ECATS).forEach(function(k) {
+    html += '<div class="epcat' + (k === eCat ? ' on' : '') + '" data-cat="' + k + '">' + ECATS[k].l + '</div>';
+  });
+  cats.innerHTML = html;
+  renderEGrid();
+}
+
+function renderEGrid(filter) {
+  var items = filter ? ALL_E.filter(function(e) { return e.indexOf(filter) !== -1; }) : ECATS[eCat].e;
+  var html = '';
+  items.forEach(function(e) { html += '<div class="eme" data-em="' + e + '">' + e + '</div>'; });
+  document.getElementById('epg').innerHTML = html;
+}
+
+function showEmoji() {
+  closeMenus();
+  epEl.classList.add('on');
+  epEl.style.right  = '12px';
+  epEl.style.bottom = '28px';
+  epEl.style.left   = 'auto';
+  epEl.style.top    = 'auto';
+  buildEmojiUI();
+  document.getElementById('epsr').value = '';
+  document.getElementById('epsr').focus();
+}
+
+function closeEmoji() { epEl.classList.remove('on'); }
+
+// ── COMMENT CLOUD ─────────────────────────────────────────
+var CTMPL = {
+  js:   ['// TODO: ','// FIXME: ','// NOTE: ','// HACK: ','// OPTIMIZE: '],
+  ts:   ['// TODO: ','// FIXME: ','// NOTE: ','// @param ','// @returns '],
+  html: ['<!-- TODO: ','<!-- NOTE: ','<!-- FIXME: '],
+  css:  ['/* TODO: ','/* NOTE: ','/* FIXME: ','/* SECTION: '],
+  scss: ['// TODO: ','// NOTE: ','/* SECTION: '],
+  py:   ['# TODO: ','# FIXME: ','# NOTE: ','# HACK: '],
+  sql:  ['-- TODO: ','-- NOTE: ','-- FIXME: '],
+  sh:   ['# TODO: ','# NOTE: ','# FIXME: '],
+  md:   ['<!-- TODO: ','> **Note:** ','> **Warning:** ']
+};
+var EXTLBL = {js:'JS',ts:'TS',jsx:'JSX',tsx:'TSX',html:'HTML',css:'CSS',scss:'SCSS',py:'PY',sql:'SQL',sh:'SH',md:'MD',rs:'RS',go:'GO',cpp:'C++',c:'C',rb:'RB',php:'PHP',vue:'VUE',json:'JSON'};
+
+function showCloud() {
+  closeMenus();
+  var ext = gExt(S.active || 'x.txt').toLowerCase();
+  document.getElementById('cct').textContent = EXTLBL[ext] || 'TXT';
+  var tpl = CTMPL[ext] || CTMPL.js;
+  var tagsEl = document.getElementById('cctags');
+  var html = '';
+  tpl.forEach(function(t) { html += '<div class="ctag" data-tpl="' + H(t) + '">' + H(t.trim() || '—') + '</div>'; });
+  tagsEl.innerHTML = html;
+  var before = ed.value.substring(0, ed.selectionStart);
+  var lines = before.split('\n');
+  var lh = parseFloat(getComputedStyle(ed).lineHeight) || 22;
+  var r = ed.getBoundingClientRect();
+  var x = r.left + 60;
+  var y = r.top + lines.length * lh - ed.scrollTop;
+  ccEl.style.left = Math.min(x, window.innerWidth - 290) + 'px';
+  ccEl.style.top  = Math.max(50, y - 170) + 'px';
+  ccEl.classList.add('on');
+  document.getElementById('cci').value = '';
+  document.getElementById('cci').focus();
+}
+
+function closeCloud() { ccEl.classList.remove('on'); }
+
+function insertComment() {
+  var txt = document.getElementById('cci').value;
+  if (txt && S.active) insertAt('\n' + txt + '\n');
+  closeCloud();
+}
+
+// ── INFO ──────────────────────────────────────────────────
+function showInfo() {
+  closeMenus();
+  if (!S.active) { toast('Нет активного файла'); return; }
+  var c = isImg(S.active) ? '' : ed.value;
+  document.getElementById('i-n').textContent = S.active;
+  document.getElementById('i-t').textContent = gExt(S.active).toUpperCase();
+  document.getElementById('i-c').textContent = c.length;
+  document.getElementById('i-l').textContent = c.split('\n').length;
+  document.getElementById('i-w').textContent = c.trim() ? c.trim().split(/\s+/).length : 0;
+  document.getElementById('i-b').textContent = new TextEncoder().encode(c).length;
+  document.getElementById('mo-info').classList.add('on');
+}
+
+// ── THEME ─────────────────────────────────────────────────
+var THEMES = {'': 0, 't-paper': 1, 't-neon': 2, 't-solar': 3, 't-gruvbox': 4};
+var swIds = ['sw-dark','sw-paper','sw-neon','sw-solar','sw-gruvbox'];
+
+function setTheme(cls) {
+  document.body.classList.remove('t-paper','t-neon','t-solar','t-gruvbox');
+  if (cls) document.body.classList.add(cls);
+  localStorage.setItem(LST, cls);
+  var idx = THEMES[cls] !== undefined ? THEMES[cls] : 0;
+  swIds.forEach(function(id, i) {
+    var el = document.getElementById(id);
+    if (el) el.classList.toggle('on', i === idx);
+  });
+  closeMenus();
+}
+
+function applyTheme(cls) {
+  document.body.classList.remove('t-paper','t-neon','t-solar','t-gruvbox');
+  if (cls) document.body.classList.add(cls);
+  var idx = THEMES[cls] !== undefined ? THEMES[cls] : 0;
+  swIds.forEach(function(id, i) {
+    var el = document.getElementById(id);
+    if (el) el.classList.toggle('on', i === idx);
+  });
+}
+
+// ── FONTS ─────────────────────────────────────────────────
+var FONTS = [
+  {n:'JetBrains Mono', c:"'JetBrains Mono',monospace"},
+  {n:'Fira Code',      c:"'Fira Code',monospace"},
+  {n:'IBM Plex Mono',  c:"'IBM Plex Mono',monospace"},
+  {n:'Source Code Pro',c:"'Source Code Pro',monospace"},
+  {n:'Inconsolata',    c:"'Inconsolata',monospace"},
+  {n:'Roboto Mono',    c:"'Roboto Mono',monospace"},
+  {n:'Space Mono',     c:"'Space Mono',monospace"}
+];
+
+function buildFontList() {
+  var html = '';
+  FONTS.forEach(function(f) {
+    html += '<div class="fni' + (f.n === curFont ? ' on' : '') + '" data-font="' + H(f.n) + '" style="font-family:' + f.c + '">' + f.n + '</div>';
+  });
+  document.getElementById('fnl').innerHTML = html;
+}
+
+function applyFont(name) {
+  curFont = name;
+  var f = null;
+  FONTS.forEach(function(x) { if (x.n === name) f = x; });
+  if (f) ed.style.fontFamily = f.c;
+  localStorage.setItem(LSF, name);
+  document.querySelectorAll('.fni').forEach(function(el) {
+    el.classList.toggle('on', el.dataset.font === name);
+  });
+  closeMenus();
+}
+
+function chFS(delta) {
+  curFS = Math.min(26, Math.max(10, curFS + delta));
+  ed.style.fontSize = curFS + 'px';
+  document.getElementById('fsv').textContent = curFS;
+  localStorage.setItem(LSFS, curFS);
+  updateGutter();
+}
+
+// ── MENUS ─────────────────────────────────────────────────
+function closeMenus() {
+  document.querySelectorAll('.mnt').forEach(function(b) { b.classList.remove('open'); });
+  document.querySelectorAll('.mnd').forEach(function(d) { d.classList.remove('open'); });
+}
+
+// Wire up each menu pair
+[['btn-file','dd-file'],['btn-edit','dd-edit'],['btn-view','dd-view']].forEach(function(pair) {
+  var btn = document.getElementById(pair[0]);
+  var dd  = document.getElementById(pair[1]);
+  btn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    var wasOpen = dd.classList.contains('open');
+    closeMenus();
+    if (!wasOpen) { btn.classList.add('open'); dd.classList.add('open'); }
+  });
+});
+
+// Close on outside click
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.mnw')) closeMenus();
+  if (!e.target.closest('#cc')) closeCloud();
+  if (!e.target.closest('#ac') && e.target !== ed) hideAC();
+  if (!e.target.closest('#ctx')) closeCtx();
+});
+
+// ── CONTEXT MENU ──────────────────────────────────────────
+var ctxEl = document.getElementById('ctx');
+
+function closeCtx() {
+  ctxEl.classList.remove('on');
+  ctxTarget = null;
+}
+
+function openCtx(name, x, y) {
+  ctxTarget = name;
+  var isPinned = S.pinned.indexOf(name) !== -1;
+  document.getElementById('ctx-pin-ico').textContent = isPinned ? '📍' : '📌';
+  document.getElementById('ctx-pin-lbl').textContent = isPinned ? 'Открепить' : 'Закрепить';
+  ctxEl.classList.add('on');
+  var w = 180, h = 140;
+  var cx = x + w > window.innerWidth  ? x - w : x;
+  var cy = y + h > window.innerHeight ? y - h : y;
+  ctxEl.style.left = cx + 'px';
+  ctxEl.style.top  = cy + 'px';
+}
+
+document.getElementById('ctx-open').addEventListener('click', function() {
+  if (ctxTarget) openFile(ctxTarget);
+  closeCtx();
+});
+document.getElementById('ctx-pin').addEventListener('click', function() {
+  if (ctxTarget) togglePin(ctxTarget);
+  closeCtx();
+});
+document.getElementById('ctx-ren').addEventListener('click', function() {
+  var name = ctxTarget; closeCtx();
+  if (!name) return;
+  var item = document.querySelector('.fi[data-name="' + H(name) + '"]');
+  if (item) startRename(name, item);
+});
+document.getElementById('ctx-del').addEventListener('click', function() {
+  var name = ctxTarget; closeCtx();
+  if (name) deleteFile(name);
+});
+
+// ── EVENT DELEGATION ──────────────────────────────────────
+// Sidebar — left click opens file / Ctrl+click = multi-select, right click = context menu
+document.getElementById('flist').addEventListener('click', function(e) {
+  var fi = e.target.closest('.fi');
+  if (!fi) return;
+  var name = fi.dataset.name;
+  if (e.ctrlKey || e.metaKey) {
+    // toggle multi-select
+    var idx = multiSel.indexOf(name);
+    if (idx !== -1) {
+      multiSel.splice(idx, 1);
+    } else {
+      multiSel.push(name);
+    }
+    rSB();
+  } else if (e.shiftKey && S.active) {
+    // range select
+    var all = Object.keys(S.files);
+    var pinned = S.pinned.filter(function(n) { return S.files[n] !== undefined; });
+    var rest = all.filter(function(n) { return pinned.indexOf(n) === -1; }).sort();
+    var names = pinned.concat(rest);
+    var a = names.indexOf(S.active);
+    var b = names.indexOf(name);
+    var lo = Math.min(a, b), hi = Math.max(a, b);
+    multiSel = names.slice(lo, hi + 1);
+    rSB();
+  } else {
+    // normal open — clear multi-select
+    if (multiSel.length > 0) { multiSel = []; }
+    openFile(name);
+  }
+});
+
+document.getElementById('flist').addEventListener('contextmenu', function(e) {
+  var fi = e.target.closest('.fi');
+  if (!fi) return;
+  e.preventDefault();
+  openCtx(fi.dataset.name, e.clientX, e.clientY);
+});
+
+// Tab bar
+document.getElementById('tbar').addEventListener('click', function(e) {
+  var btn = e.target.closest('[data-action]');
+  if (btn) { e.stopPropagation(); if (btn.dataset.action === 'close') closeTab(btn.dataset.name); return; }
+  var tab = e.target.closest('.tab');
+  if (tab) openFile(tab.dataset.name);
+});
+
+// Menu items
+document.getElementById('mi-new').addEventListener('click', function() { doNewFile(); });
+document.getElementById('mi-folder').addEventListener('click', function() { doOpenFolder(); });
+document.getElementById('mi-open').addEventListener('click', function() { vkbOpen(); });
+document.getElementById('mi-dl').addEventListener('click', function() { doDownload(); });
+document.getElementById('mi-emoji').addEventListener('click', function() { showEmoji(); });
+document.getElementById('mi-cloud').addEventListener('click', function() { showCloud(); });
+document.getElementById('mi-info').addEventListener('click', function() { showInfo(); });
+
+// Sidebar buttons
+document.getElementById('sb-new').addEventListener('click', function() { doNewFile(); });
+document.getElementById('sb-folder').addEventListener('click', function() { doOpenFolder(); });
+
+// Multi-select bar
+document.getElementById('ms-open').addEventListener('click', function() { multiOpenFiles(); });
+document.getElementById('ms-del').addEventListener('click', function() { multiDeleteFiles(); });
+document.getElementById('ms-clear').addEventListener('click', function() { clearMultiSel(); });
+
+// Theme swatches
+var themeMap = ['', 't-paper', 't-neon', 't-solar', 't-gruvbox'];
+swIds.forEach(function(id, i) {
+  var el = document.getElementById(id);
+  if (el) el.addEventListener('click', function(e) { e.stopPropagation(); setTheme(themeMap[i]); });
+});
+
+// Font list (delegated)
+document.getElementById('fnl').addEventListener('click', function(e) {
+  var item = e.target.closest('.fni');
+  if (item) applyFont(item.dataset.font);
+});
+
+// Font size
+document.getElementById('fs-minus').addEventListener('click', function(e) { e.stopPropagation(); chFS(-1); });
+document.getElementById('fs-plus').addEventListener('click',  function(e) { e.stopPropagation(); chFS(+1); });
+
+// Modal: new file
+document.getElementById('nf-confirm').addEventListener('click', confirmNewFile);
+document.getElementById('nf-cancel').addEventListener('click', function() { document.getElementById('mo-new').classList.remove('on'); });
+document.getElementById('nf-name').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') confirmNewFile();
+  if (e.key === 'Escape') document.getElementById('mo-new').classList.remove('on');
+});
+
+// Modal: info
+document.getElementById('info-close').addEventListener('click', function() { document.getElementById('mo-info').classList.remove('on'); });
+
+// Close modals on overlay click
+document.querySelectorAll('.ov').forEach(function(o) {
+  o.addEventListener('click', function(e) { if (e.target === o) o.classList.remove('on'); });
+});
+
+// Emoji
+document.getElementById('ep-close').addEventListener('click', closeEmoji);
+document.getElementById('epsr').addEventListener('input', function() {
+  var v = this.value;
+  renderEGrid(v || undefined);
+});
+document.getElementById('epcats').addEventListener('click', function(e) {
+  var cat = e.target.closest('[data-cat]');
+  if (!cat) return;
+  eCat = cat.dataset.cat;
+  document.querySelectorAll('.epcat').forEach(function(c) { c.classList.toggle('on', c.dataset.cat === eCat); });
+  document.getElementById('epsr').value = '';
+  renderEGrid();
+});
+document.getElementById('epg').addEventListener('click', function(e) {
+  var em = e.target.closest('[data-em]');
+  if (em && S.active) { insertAt(em.dataset.em); ed.focus(); }
+});
+
+// Comment cloud
+document.getElementById('cc-cancel').addEventListener('click', closeCloud);
+document.getElementById('cc-insert').addEventListener('click', insertComment);
+document.getElementById('cci').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') insertComment();
+  if (e.key === 'Escape') closeCloud();
+});
+document.getElementById('cctags').addEventListener('click', function(e) {
+  var tag = e.target.closest('[data-tpl]');
+  if (tag) { document.getElementById('cci').value = tag.dataset.tpl; document.getElementById('cci').focus(); }
+});
+
+// Autocomplete (delegated)
+acEl.addEventListener('mousedown', function(e) {
+  var item = e.target.closest('[data-i]');
+  if (item) selectAC(parseInt(item.dataset.i));
+});
+
+// Editor events
+ed.addEventListener('input', function() {
+  if (S.active && !isImg(S.active)) S.files[S.active] = ed.value;
+  updateAll(); schedSave(); trigAC();
+});
+ed.addEventListener('keyup', updateStat);
+ed.addEventListener('click', function() { updateStat(); hideAC(); });
+ed.addEventListener('scroll', syncScroll);
+ed.addEventListener('keydown', function(e) {
+  if (acOn) {
+    if (e.key === 'ArrowDown')  { e.preventDefault(); moveAC(+1); return; }
+    if (e.key === 'ArrowUp')    { e.preventDefault(); moveAC(-1); return; }
+    if ((e.key === 'Enter' || e.key === 'Tab') && acIdx >= 0) { e.preventDefault(); selectAC(acIdx); return; }
+    if (e.key === 'Escape')     { hideAC(); return; }
+  }
+  // Ctrl+A — select all
+  if (e.ctrlKey && e.key === 'a') { /* let browser handle natively */ return; }
+  // Ctrl+C — copy selection or whole line
+  if (e.ctrlKey && e.key === 'c') {
+    var sel = ed.value.substring(ed.selectionStart, ed.selectionEnd);
+    if (!sel) {
+      // copy current line
+      var lines = ed.value.split('\n');
+      var row = ed.value.substring(0, ed.selectionStart).split('\n').length - 1;
+      sel = lines[row] + '\n';
+    }
+    navigator.clipboard && navigator.clipboard.writeText(sel).then(function() { toast('Скопировано'); });
+    return;
+  }
+  // Ctrl+X — cut selection or whole line
+  if (e.ctrlKey && e.key === 'x') {
+    var s = ed.selectionStart, en = ed.selectionEnd;
+    var cut;
+    if (s !== en) {
+      cut = ed.value.substring(s, en);
+      ed.value = ed.value.substring(0, s) + ed.value.substring(en);
+      ed.selectionStart = ed.selectionEnd = s;
+    } else {
+      // cut whole line
+      var before2 = ed.value.substring(0, s);
+      var lines2 = ed.value.split('\n');
+      var row2 = before2.split('\n').length - 1;
+      cut = lines2[row2] + '\n';
+      lines2.splice(row2, 1);
+      ed.value = lines2.join('\n');
+      var newPos = before2.lastIndexOf('\n') + 1;
+      ed.selectionStart = ed.selectionEnd = newPos;
+    }
+    navigator.clipboard && navigator.clipboard.writeText(cut).then(function() { toast('Вырезано'); });
+    if (S.active) S.files[S.active] = ed.value;
+    updateAll(); schedSave();
+    return;
+  }
+  // Ctrl+V — paste from clipboard (browser handles it, but we need to update state after)
+  if (e.ctrlKey && e.key === 'v') {
+    // let browser paste, then update state on next tick
+    setTimeout(function() {
+      if (S.active) S.files[S.active] = ed.value;
+      updateAll(); schedSave();
+    }, 10);
+    return;
+  }
+  // Ctrl+D — duplicate current line
+  if (e.ctrlKey && e.key === 'd') {
+    e.preventDefault();
+    var val = ed.value;
+    var pos = ed.selectionStart;
+    var lineStart = val.lastIndexOf('\n', pos - 1) + 1;
+    var lineEnd   = val.indexOf('\n', pos);
+    if (lineEnd === -1) lineEnd = val.length;
+    var line = val.substring(lineStart, lineEnd);
+    ed.value = val.substring(0, lineEnd) + '\n' + line + val.substring(lineEnd);
+    ed.selectionStart = ed.selectionEnd = lineEnd + 1 + (pos - lineStart);
+    if (S.active) S.files[S.active] = ed.value;
+    updateAll(); schedSave();
+    toast('Строка продублирована');
+    return;
+  }
+  // Ctrl+K — delete current line
+  if (e.ctrlKey && e.key === 'k') {
+    e.preventDefault();
+    var val2 = ed.value;
+    var pos2 = ed.selectionStart;
+    var ls2 = val2.lastIndexOf('\n', pos2 - 1) + 1;
+    var le2 = val2.indexOf('\n', pos2);
+    if (le2 === -1) { ed.value = val2.substring(0, ls2 === 0 ? 0 : ls2 - 1); }
+    else { ed.value = val2.substring(0, ls2) + val2.substring(le2 + 1); }
+    ed.selectionStart = ed.selectionEnd = ls2;
+    if (S.active) S.files[S.active] = ed.value;
+    updateAll(); schedSave();
+    return;
+  }
+  if (e.key === 'Tab') { e.preventDefault(); insertAt('  '); return; }
+  var P = {'(':')','{':'}','[':']','"':'"',"'":"'",'`':'`'};
+  if (P[e.key] && !e.ctrlKey && !e.altKey && !e.metaKey) {
+    e.preventDefault();
+    insertAt(e.key + P[e.key]);
+    ed.selectionStart = ed.selectionEnd = ed.selectionStart - 1;
+  }
+});
+
+// Drag & drop
+document.getElementById('ew').addEventListener('dragover', function(e) { e.preventDefault(); });
+document.getElementById('ew').addEventListener('drop', function(e) {
+  e.preventDefault();
+  processFiles(Array.from(e.dataTransfer.files));
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function(e) {
+  if (e.ctrlKey && e.key === 's') { e.preventDefault(); doDownload(); return; }
+  if (e.ctrlKey && e.key === 'n') { e.preventDefault(); doNewFile(); return; }
+  if (e.ctrlKey && e.key === 'o') { e.preventDefault(); vkbOpen(); return; }
+  if (e.ctrlKey && e.key === 'i') { e.preventDefault(); showInfo(); return; }
+  if (e.ctrlKey && e.key === '.') { e.preventDefault(); showEmoji(); return; }
+  if (e.ctrlKey && e.key === '/') { e.preventDefault(); showCloud(); return; }
+  // F2 — rename active file
+  if (e.key === 'F2' && S.active) {
+    e.preventDefault();
+    var item = document.querySelector('.fi[data-name="' + H(S.active) + '"]');
+    if (item) startRename(S.active, item);
+    return;
+  }
+  if (e.key === 'Escape') {
+    closeMenus(); closeEmoji(); closeCloud(); hideAC(); closeCtx(); vkbClose();
+    document.querySelectorAll('.ov.on').forEach(function(o) { o.classList.remove('on'); });
+  }
+});
+
+// ── VIRTUAL KEYBOARD ──────────────────────────────────────
+var vkbText = '';
+var vkbShift = false;
+var vkbSym = false;
+
+var VKB_NORMAL = [
+  ['1','2','3','4','5','6','7','8','9','0','-','='],
+  ['q','w','e','r','t','y','u','i','o','p','[',']'],
+  ['a','s','d','f','g','h','j','k','l',';',"'"],
+  ['z','x','c','v','b','n','m',',','.','/']
+];
+var VKB_SHIFT = [
+  ['!','@','#','$','%','^','&','*','(',')','_','+'],
+  ['Q','W','E','R','T','Y','U','I','O','P','{','}'],
+  ['A','S','D','F','G','H','J','K','L',':','"'],
+  ['Z','X','C','V','B','N','M','<','>','?']
+];
+var VKB_SYM = [
+  ['~','`','|','\\','<','>','{','}','[',']','(',')'],
+  ['@','#','$','%','^','&','*','-','+','=','_','/'],
+  ['!','"',"'",'`',';',':',',','.','?','!','~','\\'],
+  ['€','£','¥','©','®','™','°','±','×','÷']
+];
+
+function vkbGetLayout() {
+  if (vkbSym) return VKB_SYM;
+  return vkbShift ? VKB_SHIFT : VKB_NORMAL;
+}
+
+function vkbRender() {
+  var layout = vkbGetLayout();
+  var html = '';
+  layout.forEach(function(row, ri) {
+    html += '<div class="vkb-row">';
+    if (ri === 3) {
+      html += '<button class="vk shift-key wide' + (vkbShift ? ' active-mod' : '') + '" data-vk="SHIFT">⇧ Shift</button>';
+    }
+    row.forEach(function(k) {
+      html += '<button class="vk" data-vk="' + H(k) + '">' + H(k) + '</button>';
+    });
+    if (ri === 3) {
+      html += '<button class="vk shift-key wide' + (vkbShift ? ' active-mod' : '') + '" data-vk="SHIFT">⇧</button>';
+    }
+    html += '</div>';
+  });
+  // bottom row
+  html += '<div class="vkb-row">';
+  html += '<button class="vk sym-key wide' + (vkbSym ? ' active-mod' : '') + '" data-vk="SYM">!@# Sym</button>';
+  html += '<button class="vk space" data-vk="SPACE">Пробел</button>';
+  html += '<button class="vk wide" data-vk="TAB">Tab ↹</button>';
+  html += '<button class="vk wide" data-vk="ENTER">Enter ↵</button>';
+  html += '</div>';
+  document.getElementById('vkb-rows').innerHTML = html;
+  document.getElementById('vkb-display').textContent = vkbText;
+}
+
+function vkbOpen() {
+  vkbText = '';
+  vkbShift = false;
+  vkbSym = false;
+  document.getElementById('vkb-display').textContent = '';
+  vkbRender();
+  document.getElementById('vkb-overlay').classList.add('on');
+}
+
+function vkbClose() {
+  document.getElementById('vkb-overlay').classList.remove('on');
+}
+
+function vkbInsert() {
+  if (vkbText && S.active) {
+    insertAt(vkbText);
+    toast('Вставлено ' + vkbText.length + ' симв.');
+  }
+  vkbClose();
+}
+
+document.getElementById('vkb-rows').addEventListener('click', function(e) {
+  var btn = e.target.closest('[data-vk]');
+  if (!btn) return;
+  var key = btn.dataset.vk;
+  // flash
+  btn.classList.add('pressed');
+  setTimeout(function() { btn.classList.remove('pressed'); }, 120);
+
+  if (key === 'SHIFT') {
+    vkbShift = !vkbShift;
+    vkbRender();
+    return;
+  }
+  if (key === 'SYM') {
+    vkbSym = !vkbSym;
+    if (vkbSym) vkbShift = false;
+    vkbRender();
+    return;
+  }
+  if (key === 'SPACE') { vkbText += ' '; }
+  else if (key === 'TAB') { vkbText += '  '; }
+  else if (key === 'ENTER') { vkbText += '\n'; }
+  else { vkbText += key; }
+  // auto unshift after letter
+  if (vkbShift && key !== 'SHIFT') {
+    vkbShift = false;
+    vkbRender();
+  } else {
+    document.getElementById('vkb-display').textContent = vkbText;
+  }
+});
+
+document.getElementById('vkb-del').addEventListener('click', function() {
+  vkbText = vkbText.slice(0, -1);
+  document.getElementById('vkb-display').textContent = vkbText;
+});
+document.getElementById('vkb-confirm').addEventListener('click', vkbInsert);
+document.getElementById('vkb-cancel').addEventListener('click', vkbClose);
+document.getElementById('vkb-close-btn').addEventListener('click', vkbClose);
+document.getElementById('vkb-overlay').addEventListener('click', function(e) {
+  if (e.target === document.getElementById('vkb-overlay')) vkbClose();
+});
+
+// ── INIT ──────────────────────────────────────────────────
+loadState();
+
+var savedFS = parseFloat(localStorage.getItem(LSFS));
+if (savedFS) { curFS = savedFS; ed.style.fontSize = savedFS + 'px'; document.getElementById('fsv').textContent = savedFS; }
+
+var savedFont = localStorage.getItem(LSF) || 'JetBrains Mono';
+buildFontList();
+applyFont(savedFont);
+
+applyTheme(localStorage.getItem(LST) || '');
+
+if (!Object.keys(S.files).length) {
+  S.files['welcome.js'] = '// WebPad PRO — горячие клавиши:\n// Ctrl+N  создать       Ctrl+O  клавиатура\n// Ctrl+S  скачать       Ctrl+I  инфо\n// Ctrl+.  эмодзи        Ctrl+/  комментарий\n// Ctrl+C  копировать    Ctrl+X  вырезать\n// Ctrl+V  вставить      Ctrl+A  выбрать всё\n// Ctrl+D  дубл. строку  Ctrl+K  удалить строку\n// F2      переименовать Tab     2 пробела\n// Ctrl+клик в сайдбаре = мультивыбор\n\nconst greet = async (name) => {\n  const msg = `Hello, ${name}! 🚀`;\n  console.log(msg);\n  return msg;\n};\n\ngreet("World");\n';
+  S.active = 'welcome.js';
+  S.tabs   = ['welcome.js'];
+}
+
+rSB(); rTabs();
+if (S.active) loadActive();
+rVis();
+
+})(); // end IIFE
+</script>
+</body>
+</html>
